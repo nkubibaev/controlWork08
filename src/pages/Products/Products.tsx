@@ -49,6 +49,24 @@ const Products = () => {
         void fetchProducts();
     }, [typeId]);
 
+    const deleteProduct = async (id: string) => {
+        const isConfirmed = confirm("Delete this product?");
+
+        if (!isConfirmed) return;
+
+        try {
+            await axiosApi.delete(`/products/${id}.json`);
+
+            setProducts((prevState) =>
+                prevState.filter((product) => product.id !== id)
+            );
+
+            toast.success("Product deleted");
+        } catch {
+            toast.error("Product delete error");
+        }
+    };
+
     if (loading) return <Spinner />;
 
     return (
@@ -73,6 +91,7 @@ const Products = () => {
                         <ProductCard
                             key={product.id}
                             product={product}
+                            onDelete={deleteProduct}
                         />
                     ))}
                 </Box>
